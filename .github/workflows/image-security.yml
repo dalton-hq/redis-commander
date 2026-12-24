@@ -35,7 +35,7 @@ jobs:
 
       - name: Check installed OpenSSL and zlib packages
         run: |
-          docker run --rm --entrypoint /sbin/apk redis-commander:ci info -v libcrypto3 libssl3 zlib
+          docker run --rm --entrypoint /sbin/apk redis-commander:ci list --installed libcrypto3 libssl3 zlib
           docker run --rm --entrypoint /sbin/apk redis-commander:ci info --installed \
             'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0'
 
@@ -77,8 +77,23 @@ jobs:
             docker exec commander wget -qO- "$url/key/$id/smoke/key" | jq -e '.type == "string" and .value == "connected"'
           done
           docker exec commander wget -qO /dev/null http://127.0.0.1:8081/jquery/jquery.min.js
-          docker exec commander wget -qO /dev/null http://127.0.0.1:8081/scripts/browserify.js
-          docker exec commander test -s web/static/scripts/browserify.js
+
+      - name: Load the served browser bundle without Node globals
+        run: |
+          docker exec -i commander node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { runInNewContext } from 'node:vm';
+
+          // Exercise the same bundle that the inline editor and Redis CLI share.
+          const response = await fetch('http://127.0.0.1:8081/scripts/browserify.js');
+          assert.equal(response.status, 200);
+          const browser = {};
+          runInNewContext(await response.text(), browser);
+          const { CmdParser, losslessJSON, readline } = browser.redisCommanderModules;
+          assert.equal(typeof new CmdParser([]).completer, 'function');
+          assert.equal(typeof readline.createInterface, 'function');
+          assert.equal(losslessJSON.parse('9007199254740993').toString(), '9007199254740993');
+          NODE
 
       - name: Show startup errors
         if: failure() && steps.smoke.outcome == 'failure'
