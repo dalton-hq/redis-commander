@@ -593,8 +593,7 @@ function createConnectionObjectFromArgs(argList) {
 }
 
 
-/** function to start all confugred connections from config and command line
- */
+/** Connect the requested Redis servers before starting the web app. */
 function startAllConnections() {
   try {
     myUtils.validateConfig();
