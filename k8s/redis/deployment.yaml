@@ -20,7 +20,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: redis
-          image: redis
+          image: redis:8.12.2-alpine
           imagePullPolicy: IfNotPresent
           ports:
             - name: redis
@@ -30,6 +30,9 @@ spec:
               cpu: 1000m
               memory: 1Gi
           securityContext:
+            # Kubernetes checks the numeric UID before Redis can drop root.
+            runAsUser: 999
+            runAsGroup: 1000
             runAsNonRoot: true
             readOnlyRootFilesystem: false
             allowPrivilegeEscalation: false
