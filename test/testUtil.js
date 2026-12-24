@@ -1,4 +1,5 @@
 const chai = require('chai');
+const { Command } = require('ioredis');
 const myUtil = require("../lib/util");
 const	expect = chai.expect;
 
@@ -56,7 +57,20 @@ describe('Test util.js helpers', function() {
   describe('Test encodeHTMLEntities function', function() {
   });
 
-  describe('Test createRedisClient function', function() {
+  describe('Redis stream replies', function() {
+    it('keeps stream IDs and field values as strings for both APIs', function() {
+      // Use the transformer registered by lib/util without a network connection.
+      const range = new Command('xrange', ['events', '-', '+'], {replyEncoding: 'utf8'});
+      const reply = [[Buffer.from('123-0'), [Buffer.from('count'), Buffer.from('9007199254740993')]]];
+      expect(range.transformReply(reply)).to.deep.equal([
+        {id: '123-0', data: {count: '9007199254740993'}}
+      ]);
+    });
+
+    it('keeps the empty stream reply as a list', function() {
+      const reverseRange = new Command('xrevrange', ['events', '+', '-']);
+      expect(reverseRange.transformReply([])).to.deep.equal([]);
+    });
   });
 
   describe('Test hasDeprecatedConfig function', function() {
