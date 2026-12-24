@@ -50,32 +50,34 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Set up QEMU for Buildx
         id: qemu
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4.4.0
         with:
+          image: tonistiigi/binfmt:qemu-v10.2.3-68
           platforms: all
 
       - name: Install Buildx
         id: buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4.4.1
         with:
-          version: latest
+          version: v0.39.1
+          driver-opts: image=moby/buildkit:v0.35.2
           install: true
 
       # log into github container registry as named registry
       # and dockerhub without explicit name
       # =============
       #- name: Log in to Dockerhub
-      #  uses: docker/login-action@v3
+      #  uses: docker/login-action@v4.8.0
       #  with:
       #    username: "${{secrets.DOCKER_USERNAME}}"
       #    password: "${{secrets.DOCKER_PASSWORD}}"
 
       - name: Log in to Github Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4.8.0
         with:
           registry: "${{ env.GITHUB_REG }}"
           username: "${{ github.actor }}"
@@ -87,7 +89,7 @@ jobs:
         env:
           GITHUB_IMAGE: ${{ env.GITHUB_REG }}/${{ env.GITHUB_REPO }}
         run: |
-          APP_VERSION="$(node -p 'require("./package.json").version')"
+          APP_VERSION="$(jq -r .version package.json)"
           SHORT_SHA="${GITHUB_SHA::12}"
           TAGS="${GITHUB_IMAGE}:latest,${GITHUB_IMAGE}:${APP_VERSION}.${GITHUB_RUN_NUMBER},${GITHUB_IMAGE}:sha-${SHORT_SHA}"
 
@@ -110,7 +112,7 @@ jobs:
           echo "Image tags:  ${{ steps.prep.outputs.tags }}"
 
       - name: Build local image for vulnerability scan
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           builder: ${{ steps.buildx.outputs.name }}
           context: .
@@ -118,12 +120,12 @@ jobs:
           platforms: linux/amd64
           tags: ${{ steps.prep.outputs.scan_image }}
 
-      - name: Scan local image for fixable critical vulnerabilities
+      - name: Scan local image for critical vulnerabilities
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.71.1 image --severity CRITICAL --ignore-unfixed --exit-code 1 "${{ steps.prep.outputs.scan_image }}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity CRITICAL --exit-code 1 "${{ steps.prep.outputs.scan_image }}"
 
       - name: Docker build and push to GHCR
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           builder: ${{ steps.buildx.outputs.name }}
           context: .
