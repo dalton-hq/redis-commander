@@ -3,6 +3,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-configmap
+{{- /* Kubernetes 1.11 requires an object when data is present. */}}
+{{- if or .Values.connections.local_production_json .Values.configMapData }}
 data:
   {{- if .Values.connections.local_production_json }}
   local-production-docker.json: |-
@@ -11,3 +13,4 @@ data:
   {{ with .Values.configMapData }}
     {{- toYaml . | nindent 4 }}
   {{- end }}
+{{- end }}
