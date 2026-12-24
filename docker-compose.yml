@@ -8,8 +8,7 @@ services:
   redis-commander:
     container_name: redis-commander
     hostname: redis-commander
-    # Build the checked-out source even when a release image is cached.
-    pull_policy: build
+    image: ghcr.io/dalton-hq/redis-commander:0.9.1.6
     build: .
     restart: always
     environment:
