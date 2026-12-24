@@ -22,7 +22,7 @@ $ node bin/redis-commander.js
 
 Installation via `yarn` is currently not supported. Please use `npm` as package manager.
 
-Use `docker compose up --build` for the checked-out source. The Kubernetes and Docker examples below use the published image.
+Use `docker compose up --build` to build the checkout under a local image name. The Docker and Kubernetes examples below use the published image from the previous release.
 
 Multi-Arch images built are available at `ghcr.io/dalton-hq/redis-commander:0.9.1.6`.
 (https://github.com/dalton-hq/redis-commander/pkgs/container/redis-commander)
