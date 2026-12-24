@@ -8,7 +8,7 @@
 replicaCount: 1
 image:
   # -- Docker image for deployment
-  repository: ghcr.io/joeferner/redis-commander
+  repository: ghcr.io/dalton-hq/redis-commander
   # -- Deployment pull policy, either "Always" or "IfNotPresent"
   pullPolicy: Always
   # -- Enable AppArmor per default when available on k8s host, change to "unconfined" to disable.
