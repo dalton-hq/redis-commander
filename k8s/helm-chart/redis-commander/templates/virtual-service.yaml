@@ -1,6 +1,11 @@
 {{- if .Values.istio.enabled }}
 ---
+{{- /* Keep older clusters that only serve the beta API working. */}}
+{{- if and (.Capabilities.APIVersions.Has "networking.istio.io/v1beta1/VirtualService") (not (.Capabilities.APIVersions.Has "networking.istio.io/v1/VirtualService")) }}
 apiVersion: networking.istio.io/v1beta1
+{{- else }}
+apiVersion: networking.istio.io/v1
+{{- end }}
 kind: VirtualService
 metadata:
   name: {{ include "redis-commander.fullname" . }}
