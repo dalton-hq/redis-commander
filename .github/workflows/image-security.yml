@@ -17,19 +17,69 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          version: v0.39.1
+          driver-opts: image=moby/buildkit:v0.35.2
 
       - name: Build local image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           load: true
           platforms: linux/amd64
           tags: redis-commander:ci
 
-      - name: Scan image for fixable critical vulnerabilities
+      - name: Check installed OpenSSL and zlib packages
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.71.1 image --severity CRITICAL --ignore-unfixed --exit-code 1 redis-commander:ci
+          docker run --rm --entrypoint /sbin/apk redis-commander:ci info -v libcrypto3 libssl3 zlib
+          docker run --rm --entrypoint /sbin/apk redis-commander:ci info --installed \
+            'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0'
+
+      - name: Scan all image packages and check the six reported CVEs
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 \
+            image --format json --list-all-pkgs redis-commander:ci > "$RUNNER_TEMP/scan.json"
+          jq -r '.Results[].Vulnerabilities[]? | [.Severity, .VulnerabilityID, .PkgName, .InstalledVersion, .FixedVersion] | @tsv' "$RUNNER_TEMP/scan.json"
+          # Require both package inventories so an empty scan cannot pass.
+          jq -e '
+            ["CVE-2026-88822","CVE-2026-88823","CVE-2026-107496",
+             "CVE-2026-95692","CVE-2026-95691","CVE-2026-4738"] as $reported |
+            any(.Results[]; .Class == "os-pkgs" and (.Packages | length > 0)) and
+            any(.Results[]; .Class == "lang-pkgs" and (.Packages | length > 0)) and
+            all(.Results[].Vulnerabilities[]?; .VulnerabilityID as $id | ($reported | index($id)) == null)
+          ' "$RUNNER_TEMP/scan.json"
+
+      - name: Block critical findings in the same report
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/scan.json:/scan.json:ro" aquasec/trivy:0.77.0 \
+            convert --severity CRITICAL --exit-code 1 /scan.json
+
+      - name: Read a Redis key through both APIs on an isolated network
+        id: smoke
+        run: |
+          docker network create --internal redis-ci
+          docker run -d --network redis-ci --name redis redis:8.12.2-alpine
+          # Seed the isolated server before the app starts.
+          timeout 45 bash -c 'until docker exec redis redis-cli SET smoke/key connected | grep -Fx OK; do sleep 1; done'
+          docker run -d --network redis-ci --name commander -e REDIS_HOSTS=ci:redis:6379 redis-commander:ci
+          # A slow Node startup must not fail the first request.
+          timeout 45 bash -c 'until docker exec commander ./bin/healthcheck.js; do sleep 1; done'
+          # The HTTP health endpoint can respond before ioredis is ready.
+          timeout 45 bash -c 'until docker exec commander wget -qO- http://127.0.0.1:8081/apiv2/server/info | jq -e ".data[0].info | length > 0"; do sleep 1; done'
+          # Both routes must read the stored value, even with a slash in the key.
+          for api in apiv1 apiv2; do
+            url="http://127.0.0.1:8081/$api"
+            id=$(docker exec commander wget -qO- "$url/server/info" | jq -er '.data[] | select(.host == "redis" and (.info | length > 0)) | .connectionId')
+            docker exec commander wget -qO- "$url/key/$id/smoke/key" | jq -e '.type == "string" and .value == "connected"'
+          done
+          docker exec commander wget -qO /dev/null http://127.0.0.1:8081/jquery/jquery.min.js
+          docker exec commander wget -qO /dev/null http://127.0.0.1:8081/scripts/browserify.js
+          docker exec commander test -s web/static/scripts/browserify.js
+
+      - name: Show startup errors
+        if: failure() && steps.smoke.outcome == 'failure'
+        run: docker logs commander
