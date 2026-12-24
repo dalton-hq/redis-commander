@@ -83,7 +83,8 @@
   },
   "preferGlobal": true,
   "scripts": {
-    "build": "echo 'module.exports = {CmdParser: require(\"cmdparser\"), losslessJSON: require(\"lossless-json\"), readline: require(\"readline-browserify\")}' | esbuild --bundle --minify --global-name=redisCommanderModules --define:process.env.NODE_DEBUG=false --outfile=web/static/scripts/browserify.js",
+    "build": "npm run bundle -- --outfile=web/static/scripts/browserify.js",
+    "bundle": "node -p \"process.argv[1]\" \"module.exports = {CmdParser: require('cmdparser'), losslessJSON: require('lossless-json'), readline: require('readline-browserify')}\" | esbuild --bundle --minify --global-name=redisCommanderModules --define:process.env.NODE_DEBUG=false",
     "healthcheck": "./bin/healthcheck.js",
     "postinstall": "echo '==> INFO: Errors with module \"bcrypt\" can be ignored'",
     "snyk-protect": "snyk protect",
