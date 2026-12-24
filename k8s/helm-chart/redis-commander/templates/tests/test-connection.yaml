@@ -6,11 +6,11 @@ metadata:
   labels:
     {{- include "redis-commander.labels" . | nindent 4 }}
   annotations:
-    "helm.sh/hook": test-success
+    "helm.sh/hook": test
 spec:
   containers:
     - name: wget
-      image: busybox
-      command: ['wget']
-      args: ['{{ include "redis-commander.fullname" . }}:{{ .Values.service.port }}']
+      image: alpine:3.25.1
+      command: ['wget', '-O', '-']
+      args: ['http://{{ include "redis-commander.fullname" . }}:{{ .Values.service.port }}/healthcheck']
   restartPolicy: Never
