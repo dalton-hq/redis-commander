@@ -8,7 +8,7 @@ This fork keeps the upstream MIT License and publishes Dalton-maintained contain
 
 See [NOTICE.md](./NOTICE.md) for attribution and license notes.
 
-The maintained runtime uses Node.js 26.15.1 and npm 12.2.3. The Docker build installs the locked dependencies, compiles the browser bundle, generates its production SBOM, and removes development packages. jQuery, Bootstrap, and Bootstrap Icons are served from their pinned npm packages.
+The maintained runtime uses Node.js 26.15.1 and npm 12.2.3. The Docker build installs the locked dependencies, compiles the browser bundle with esbuild, generates its production SBOM, and removes development packages. jQuery, Bootstrap, and Bootstrap Icons are served from their pinned npm packages.
 
 ![GUI image](./docs/GUI_EXAMPLE.png)
 
@@ -403,7 +403,7 @@ To use the stock Node.js image builder do the following.
 ## Dev Container
 
 1. Open project in VSCode dev container
-1. Run `redis-server` in one terminal
+1. Run `redis-server --bind 127.0.0.1` in one terminal
 1. Run `npm ci`, `npm run build`, then `node bin/redis-commander.js` in another terminal
 1. Open http://127.0.0.1:8081 in your browser.
 
