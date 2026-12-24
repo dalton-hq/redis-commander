@@ -9,6 +9,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout Repository'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: 'Dependency Review'
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5.0.1
+
+  application:
+    name: Test and audit npm dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: package.json
+      - run: npm install --global npm@12.2.3
+      - run: npm ci --include=dev
+      - run: npm test
+      - run: npm audit --include=dev
+
+  devcontainer:
+    name: Check the development image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build -t redis-commander:dev .devcontainer
+      - name: Compare the installed tools with the application pins
+        run: |
+          docker run --rm redis-commander:dev node --version | grep -Fx "v$(jq -r .engines.node package.json)"
+          docker run --rm redis-commander:dev npm --version | grep -Fx "$(jq -r '.packageManager | split("@")[1]' package.json)"
+          docker run --rm redis-commander:dev redis-server --version | grep -F 'v=8.12.2 '
