@@ -3,12 +3,13 @@ services:
   redis:
     container_name: redis
     hostname: redis
-    image: redis:8.10.3-alpine
+    image: redis:8.12.2-alpine
 
   redis-commander:
     container_name: redis-commander
     hostname: redis-commander
-    image: ghcr.io/dalton-hq/redis-commander:0.9.1.2
+    # Build the checked-out source even when a release image is cached.
+    pull_policy: build
     build: .
     restart: always
     environment:
