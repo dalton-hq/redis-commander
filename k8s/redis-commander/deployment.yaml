@@ -24,7 +24,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: redis-commander
-          image: ghcr.io/joeferner/redis-commander
+          image: ghcr.io/dalton-hq/redis-commander:0.9.1.6
           imagePullPolicy: Always
           env:
             - name: REDIS_HOSTS
