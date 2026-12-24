@@ -8,7 +8,7 @@ services:
   redis-commander:
     container_name: redis-commander
     hostname: redis-commander
-    image: ghcr.io/dalton-hq/redis-commander:0.9.1.6
+    # Let Compose name local builds so they cannot replace a release tag.
     build: .
     restart: always
     environment:
