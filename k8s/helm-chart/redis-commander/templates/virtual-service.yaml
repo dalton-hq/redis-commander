@@ -1,10 +1,11 @@
 {{- if .Values.istio.enabled }}
 ---
-{{- /* Keep older clusters that only serve the beta API working. */}}
-{{- if and (.Capabilities.APIVersions.Has "networking.istio.io/v1beta1/VirtualService") (not (.Capabilities.APIVersions.Has "networking.istio.io/v1/VirtualService")) }}
-apiVersion: networking.istio.io/v1beta1
-{{- else }}
+{{- /* Prefer the stable API when Helm discovers the VirtualService resource. */}}
+{{- if .Capabilities.APIVersions.Has "networking.istio.io/v1/VirtualService" }}
 apiVersion: networking.istio.io/v1
+{{- /* Offline renders must also work on clusters that serve only the beta API. */}}
+{{- else }}
+apiVersion: networking.istio.io/v1beta1
 {{- end }}
 kind: VirtualService
 metadata:
