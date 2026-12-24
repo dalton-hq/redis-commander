@@ -384,7 +384,7 @@ More [Documentation](k8s/helm-chart/README.md) about this Helm chart and its val
 To use the stock Node.js image builder do the following.
 
 1. Open Catalog and select the Node.js template
-1. Specify the name of the application and the URL to the [redis-command github repository](https://github.com/dalton-hq/redis-commander.git)
+1. Specify the name of the application and the URL to the [redis-command github repository](https://github.com/joeferner/redis-commander.git)
 1. Click the ```advanced options``` link
 1. (optional) specify the hostname for the route - _if one is not specified it will be generated_
 1. In the Deployment Configuration section
@@ -416,7 +416,7 @@ To generate a hashed password the script `bin/bcrypt-password.js` can be used. T
 
 Usage example:
 ```shell script
-$ git clone https://github.com/dalton-hq/redis-commander.git
+$ git clone https://github.com/joeferner/redis-commander.git
 $ cd redis-commander/bin
 $ node bcrypt-password.js -p myplainpass
 $2b$10BQPbC8dlxeEqB/nXOkyjr.tlafGZ28J3ug8sWIMRoeq5LSVOXpl3W
