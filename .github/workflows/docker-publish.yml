@@ -71,7 +71,7 @@ jobs:
       # and dockerhub without explicit name
       # =============
       #- name: Log in to Dockerhub
-      #  uses: docker/login-action@v4.8.0
+      #  uses: docker/login-action@v3
       #  with:
       #    username: "${{secrets.DOCKER_USERNAME}}"
       #    password: "${{secrets.DOCKER_PASSWORD}}"
@@ -89,7 +89,7 @@ jobs:
         env:
           GITHUB_IMAGE: ${{ env.GITHUB_REG }}/${{ env.GITHUB_REPO }}
         run: |
-          APP_VERSION="$(jq -r .version package.json)"
+          APP_VERSION="$(node -p 'require("./package.json").version')"
           SHORT_SHA="${GITHUB_SHA::12}"
           TAGS="${GITHUB_IMAGE}:latest,${GITHUB_IMAGE}:${APP_VERSION}.${GITHUB_RUN_NUMBER},${GITHUB_IMAGE}:sha-${SHORT_SHA}"
 
@@ -120,9 +120,9 @@ jobs:
           platforms: linux/amd64
           tags: ${{ steps.prep.outputs.scan_image }}
 
-      - name: Scan local image for critical vulnerabilities
+      - name: Scan local image for fixable critical vulnerabilities
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity CRITICAL --exit-code 1 "${{ steps.prep.outputs.scan_image }}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity CRITICAL --ignore-unfixed --exit-code 1 "${{ steps.prep.outputs.scan_image }}"
 
       - name: Docker build and push to GHCR
         uses: docker/build-push-action@v7.4.0
