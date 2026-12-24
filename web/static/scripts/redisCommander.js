@@ -1176,6 +1176,7 @@ var redisCli = {
     }
   },
 
+  /** Connect the bundled readline interface to the Redis command panel. */
   loadCommandLine: function loadCommandLine() {
     $('#commandLine').on('click', function() {
       redisCli.showCommandLineOutput();
@@ -1185,6 +1186,7 @@ var redisCli = {
     });
 
     var output = document.getElementById('commandLineOutput');
+    // Route completions and replies through the same terminal instance.
     var rl = readline.createInterface({
       elementId: 'commandLine',
       write: function(data) {
