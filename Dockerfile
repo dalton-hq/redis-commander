@@ -16,6 +16,7 @@ ENV NODE_ENV=production
 COPY . .
 
 # for Openshift compatibility set project config dir itself group root and make it group writeable
+# Keep libcrypto and libssl on the same patched OpenSSL release.
 RUN apk upgrade --no-cache \
   && apk add --no-cache \
     libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0 \
