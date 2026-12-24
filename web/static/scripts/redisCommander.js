@@ -1,8 +1,8 @@
 'use strict';
 
-const CmdParser = require('cmdparser');
+// Keep these bindings visible to the inline editor templates.
+const { CmdParser, losslessJSON, readline } = redisCommanderModules;
 var cmdparser;
-const losslessJSON = require('lossless-json');
 const simpleObjRE = /^\s*[{\[]/;
 
 /** wrapper object to hold redis connection related information */
@@ -1184,7 +1184,6 @@ var redisCli = {
       redisCli.hideCommandLineOutput();
     });
 
-    var readline = require('readline-browserify');
     var output = document.getElementById('commandLineOutput');
     var rl = readline.createInterface({
       elementId: 'commandLine',
