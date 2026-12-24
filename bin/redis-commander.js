@@ -5,7 +5,7 @@
 // Create the CLI parser with the process argument strings.
 const yargs = require('yargs')(process.argv.slice(2));
 const Redis = require('ioredis');
-const isEqual = require('lodash.isequal');
+const { isDeepStrictEqual } = require('node:util');
 const myUtils = require('../lib/util');
 const fs = require('fs');
 
@@ -683,7 +683,8 @@ function startAllConnections() {
     else {
       // remove connectionId from newDefaults to allow comparison, otherwise non-equal every time
       delete newDefault.connectionId;
-      if (!isEqual(oldDefault, newDefault)) {
+      // Compare connection values without the config wrapper's prototype.
+      if (!isDeepStrictEqual(oldDefault, newDefault, true)) {
         connectionWrapper.replaceConnection(config.connections, oldDefault, newDefault);
         configChanged = true;
       }
