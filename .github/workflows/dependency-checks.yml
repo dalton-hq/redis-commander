@@ -24,7 +24,11 @@ jobs:
       - run: npm install --global npm@12.2.3
       - run: npm ci --include=dev
       - run: npm test
-      - run: npm run test-with-lcov
+      - name: Check coverage and XML reports
+        run: |
+          npm run test-with-lcov
+          test -s docs/coverage/junit.xml
+          test -s docs/coverage/nodejs/lcov.info
       - run: npm audit --include=dev
 
   devcontainer:
