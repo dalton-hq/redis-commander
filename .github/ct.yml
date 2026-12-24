@@ -1,6 +1,4 @@
 helm-extra-args: --timeout 600s
 target-branch: master
-chart-dirs:
-  - k8s/helm-chart
 check-version-increment: true
 debug: true
