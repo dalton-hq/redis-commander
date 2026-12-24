@@ -8,23 +8,24 @@ This fork keeps the upstream MIT License and publishes Dalton-maintained contain
 
 See [NOTICE.md](./NOTICE.md) for attribution and license notes.
 
-The maintained runtime uses Node.js 26.13.1. The Docker build installs the locked dependencies, compiles the browser bundle, generates its production SBOM, and removes development packages. jQuery, Bootstrap, and Bootstrap Icons are served from their pinned npm packages.
+The maintained runtime uses Node.js 26.15.1 and npm 12.2.3. The Docker build installs the locked dependencies, compiles the browser bundle, generates its production SBOM, and removes development packages. jQuery, Bootstrap, and Bootstrap Icons are served from their pinned npm packages.
 
 ![GUI image](./docs/GUI_EXAMPLE.png)
 
 # Install and Run
 
 ```bash
-$ npm install -g redis-commander
-$ redis-commander
+$ npm ci
+$ npm run build
+$ node bin/redis-commander.js
 ```
 
 Installation via `yarn` is currently not supported. Please use `npm` as package manager.
 
-Or run Redis Commander as Docker image `ghcr.io/joeferner/redis-commander` ~~rediscommander/redis-commander~~ (instructions see below).
+Use `docker compose up --build` for the checked-out source. The Kubernetes and Docker examples below use the published image.
 
-Multi-Arch images built are available at `ghcr.io/joeferner/redis-commander:latest`.
-(https://github.com/joeferner/redis-commander/pkgs/container/redis-commander)
+Multi-Arch images built are available at `ghcr.io/dalton-hq/redis-commander:0.9.1.6`.
+(https://github.com/dalton-hq/redis-commander/pkgs/container/redis-commander)
 
 _Remark: new version are not published to Dockerhub right now._
 
@@ -294,12 +295,12 @@ services:
   redis:
     container_name: redis
     hostname: redis
-    image: redis
+    image: redis:8.12.2-alpine
 
   redis-commander:
     container_name: redis-commander
     hostname: redis-commander
-    image: ghcr.io/joeferner/redis-commander:latest
+    image: ghcr.io/dalton-hq/redis-commander:0.9.1.6
     restart: always
     environment:
     - REDIS_HOSTS=local:redis:6379
@@ -319,7 +320,7 @@ If you're running redis on `localhost:6379`, this is all you need to get started
 
 ```bash
 docker run --rm --name redis-commander -d -p 8081:8081 \
-  ghcr.io/joeferner/redis-commander:latest
+  ghcr.io/dalton-hq/redis-commander:0.9.1.6
 ```
 
 #### Specify single host
@@ -327,7 +328,7 @@ docker run --rm --name redis-commander -d -p 8081:8081 \
 ```bash
 docker run --rm --name redis-commander -d -p 8081:8081 \
   --env REDIS_HOSTS=10.10.20.30 \
-  ghcr.io/joeferner/redis-commander:latest
+  ghcr.io/dalton-hq/redis-commander:0.9.1.6
 ```
 
 #### Specify multiple hosts with labels
@@ -335,7 +336,7 @@ docker run --rm --name redis-commander -d -p 8081:8081 \
 ```bash
 docker run --rm --name redis-commander -d -p 8081:8081 \
   --env REDIS_HOSTS=local:localhost:6379,myredis:10.10.20.30 \
-  ghcr.io/joeferner/redis-commander:latest
+  ghcr.io/dalton-hq/redis-commander:0.9.1.6
 ```
 
 ## Kubernetes
@@ -349,7 +350,7 @@ Alternatively, you can add a container to a deployment's spec like this:
 ```
 containers:
 - name: redis-commander
-  image: ghcr.io/joeferner/redis-commander
+  image: ghcr.io/dalton-hq/redis-commander:0.9.1.6
   env:
   - name: REDIS_HOSTS
     value: instance1:redis:6379
@@ -383,7 +384,7 @@ More [Documentation](k8s/helm-chart/README.md) about this Helm chart and its val
 To use the stock Node.js image builder do the following.
 
 1. Open Catalog and select the Node.js template
-1. Specify the name of the application and the URL to the [redis-command github repository](https://github.com/joeferner/redis-commander.git)
+1. Specify the name of the application and the URL to the [redis-command github repository](https://github.com/dalton-hq/redis-commander.git)
 1. Click the ```advanced options``` link
 1. (optional) specify the hostname for the route - _if one is not specified it will be generated_
 1. In the Deployment Configuration section
@@ -403,8 +404,8 @@ To use the stock Node.js image builder do the following.
 
 1. Open project in VSCode dev container
 1. Run `redis-server` in one terminal
-1. Run `npm ci` then `node bin/redis-commander.js` in another terminal
-1. Clock on http://127.0.0.1:8081 in the terminal
+1. Run `npm ci`, `npm run build`, then `node bin/redis-commander.js` in another terminal
+1. Open http://127.0.0.1:8081 in your browser.
 
 ## Helper Scripts
 ### Generate BCrypted password hash
@@ -415,7 +416,7 @@ To generate a hashed password the script `bin/bcrypt-password.js` can be used. T
 
 Usage example:
 ```shell script
-$ git clone https://github.com/joeferner/redis-commander.git
+$ git clone https://github.com/dalton-hq/redis-commander.git
 $ cd redis-commander/bin
 $ node bcrypt-password.js -p myplainpass
 $2b$10BQPbC8dlxeEqB/nXOkyjr.tlafGZ28J3ug8sWIMRoeq5LSVOXpl3W
